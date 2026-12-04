@@ -23,8 +23,7 @@ QuizAppRC1/
 ## Run the API
 
 ```powershell
-cd server
-dotnet run
+dotnet run --project server/QuizApp.Api
 ```
 
 - Base URL: `http://localhost:5010`
