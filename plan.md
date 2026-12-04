@@ -26,13 +26,19 @@ API + Swagger only for RC1 (Angular client is the next milestone) · open author
 HTTP or clock, and every later step depends on them. Pinning the rules before infrastructure exists
 means the riskiest logic is validated with the cheapest possible feedback loop.
 
-1. `QuizScorer` tests — one correct option → correct; wrong option → incorrect; mixed set →
-   total/total/percentage; rounding rule.
-2. `PerformanceMessageFactory` tests — band boundaries (100, 90, 89, 70, 69, 50, 49, 0) → exact
+1. [x] `QuizScorer` tests — one correct option → correct; wrong option → incorrect; mixed set →
+   total/total/percentage; rounding rule (away from zero).
+2. [x] `PerformanceMessageFactory` tests — band boundaries (100, 90, 89, 70, 69, 50, 49, 0) → exact
    message; one message per band; message varies with the score.
-3. Implement `QuizScorer` + `PerformanceMessageFactory` until green.
+3. [x] Implement `QuizScorer` + `PerformanceMessageFactory` until green.
+   - [x] Review pass: cut `IQuizScorer` and `IPerformanceMessageFactory` (one implementation each,
+     no consumer) and the dead `Math.Clamp` + its test; added
+     `Score_keeps_the_selected_option_id_when_the_answer_is_wrong` and
+     `ScoreToPerformanceMessageTests.The_scored_percentage_drives_the_performance_message`.
 
-**Verification:** `cd server && dotnet test` — no DB, no HTTP.
+**Result:** `server/QuizApp.Api/Domain/{QuizScorer,PerformanceMessageFactory}.cs` and
+`server/QuizApp.Api.Tests/Domain/` — **19/19 green** via `cd server && dotnet test` (no DB, no
+HTTP), commit `8a8963e`.
 
 ---
 
