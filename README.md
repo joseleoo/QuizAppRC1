@@ -12,8 +12,19 @@ QuizAppRC1/
 │  └─ QuizApp.Api.Tests/    # xUnit test project
 ├─ client/                  # Angular standalone app
 │  └─ proxy.conf.json       # dev proxy: /api → http://localhost:5010
+├─ AGENTS.md                # how to work here + what & rules
+├─ design.md                # how & why
+├─ plan.md                  # when & which order
 └─ README.md
 ```
+
+## Documentation
+
+| Document | Answers |
+|---|---|
+| `AGENTS.md` | how to work in this repo · **what & rules** — capabilities, hard rules, persistence, email, seed content |
+| `design.md` | **how & why** — the technical decisions and the reason behind each one |
+| `plan.md` | **when & which order** — the phases and how each one is verified |
 
 ## Prerequisites
 

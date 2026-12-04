@@ -1,7 +1,7 @@
 # QuizAppRC1 — Design (how & why)
 
-Companion to `agent.md` (what & rules). Each section is a decision and the reason behind it.
-All decisions below were settled in Phase 0 (analysis) — see `agent.md` §0.
+Companion to `AGENTS.md` (what & rules). Each section is a decision and the reason behind it.
+All decisions below were settled in Phase 0 (analysis) — see `AGENTS.md` §0.
 
 ---
 
@@ -31,7 +31,7 @@ client is mechanical once the contract is stable.
 `Microsoft.EntityFrameworkCore.Sqlite` **9.0.23** — pinned because EF 10/11 require .NET 10/11 and
 the API targets `net8.0` (see `AGENTS.md`).
 
-**Why EF Core:** entities map 1:1 to the persistence list in `agent.md` §4, the model is small
+**Why EF Core:** entities map 1:1 to the persistence list in `AGENTS.md` §4, the model is small
 enough to live in a single context, and the test project swaps the provider for
 `Microsoft.EntityFrameworkCore.InMemory` (9.0.23) to run without touching disk.
 
@@ -144,7 +144,7 @@ The flow — the core of this design:
    times** with a short delay; after the last failure → `Status = Failed` + `LastError`.
 
 **Why an outbox row *and* a channel:** the DB row is the durable source of truth (audit,
-`Pending/Sent/Failed` status — exactly what `agent.md` R5 requires); the channel is only the
+`Pending/Sent/Failed` status — exactly what `AGENTS.md` R5 requires); the channel is only the
 *wake-up signal* that makes delivery immediate instead of polling. Channel-only would lose
 notifications on crash; DB-only would add latency.
 
@@ -177,7 +177,7 @@ payload with a token claim — the entity model does not change.
 
 ## 8. Seed data (2 quizzes × 5 questions)
 
-- The content itself is specified in `agent.md` §7 (10 questions with options, key and explanation).
+- The content itself is specified in `AGENTS.md` §7 (10 questions with options, key and explanation).
 - Mechanism: one `seed.json` + an idempotent `SeedData.ApplyAsync(db)` (called at startup and by the
   tests). The key stays in the seed file, never in a DTO.
 - Topics chosen: RAG, hallucination mitigation, RAG vs fine-tuning, agent loops, temperature;

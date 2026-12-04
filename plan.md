@@ -8,11 +8,11 @@ commit) before the next one starts.
 
 ## Phase 0 — Analysis (current stage)
 
-- [x] Requirements captured in `agent.md` (what & rules).
+- [x] Requirements captured in `AGENTS.md` (what & rules).
 - [x] Technical decisions captured in `design.md` (how & why).
-- [x] Seed content drafted: 2 quizzes × 5 questions (`agent.md` §7).
-- [x] Open questions answered — decisions frozen in `agent.md` §0.
-- [x] Move `agent.md` / `design.md` / `plan.md` into the repository root.
+- [x] Seed content drafted: 2 quizzes × 5 questions (`AGENTS.md` §7).
+- [x] Open questions answered — decisions frozen in `AGENTS.md` §0.
+- [x] Move the specification documents into the repository root (`AGENTS.md`, `design.md`, `plan.md`).
 
 **Settled decisions:** no auth (username + email per request) · one batch submission · one correct
 option, equal weight · 4 performance bands · DB outbox + `Channel<T>` + startup recovery ·
@@ -44,7 +44,7 @@ HTTP), commit `8a8963e`.
 
 ## Phase 2 — Persistence
 
-4. [x] Entities (7, one per item in `agent.md` §4): `Quiz`, `Question`, `Option`, `User`, `Attempt`,
+4. [x] Entities (7, one per item in `AGENTS.md` §4): `Quiz`, `Question`, `Option`, `User`, `Attempt`,
    `AnswerSubmission`, `Notification`. `int` PKs — Phase 1's records use `int` ids.
    `Attempt` holds StartedAt/CompletedAt (null ⇒ not finished; no Status enum), ScoreCorrect,
    ScoreTotal, Percentage, PerformanceMessage and an Email snapshot (the notification goes to the
@@ -53,7 +53,7 @@ HTTP), commit `8a8963e`.
    `Notification.AttemptId` unique (one notification per attempt), `MaxLength` only on Title /
    Username / Email. No other indexes — EF creates FK indexes by convention.
 6. [x] Schema + seed: `EnsureCreated()` at startup plus an idempotent `SeedData.ApplyAsync(db)` fed by
-   one `seed.json` (content of `agent.md` §7). No migrations.
+   one `seed.json` (content of `AGENTS.md` §7). No migrations.
 7. [x] Invariants to assert: each seeded question has exactly one correct option; `Attempt.ScoreTotal`
    equals the quiz's question count, not the number of answer rows.
 
@@ -113,7 +113,7 @@ back into the file) and a second startup does not duplicate the seed.
 
 ## Phase 7 — RC1 close-out
 
-19. Update `agent.md` / `design.md` if the implementation drifted; refresh `README.md`.
+19. Update `AGENTS.md` / `design.md` if the implementation drifted; refresh `README.md`.
 20. Full verification: `cd server && dotnet test` + a manual end-to-end pass through Swagger
     (browse → create quiz → attempt → submit → result → email log → history → stats).
 21. Commit + push; tag the release candidate.
