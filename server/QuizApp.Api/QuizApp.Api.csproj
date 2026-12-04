@@ -16,4 +16,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The seed content ships inside the assembly so the seeder works from any working directory. -->
+    <EmbeddedResource Include="Data/seed.json" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,236 @@
+{
+  "quizzes": [
+    {
+      "title": "AI application development fundamentals",
+      "description": "Core concepts behind building AI applications: retrieval, grounding, agents and sampling.",
+      "questions": [
+        {
+          "text": "What does RAG stand for, and what does it primarily solve?",
+          "explanation": "RAG retrieves relevant documents at query time and puts them in the prompt, grounding the model and cutting hallucinations without retraining it.",
+          "options": [
+            {
+              "text": "Retrieval-Augmented Generation — grounds answers in external data fetched at query time",
+              "isCorrect": true
+            },
+            {
+              "text": "Recursive Agent Grouping",
+              "isCorrect": false
+            },
+            {
+              "text": "Rapid Alignment Guidance",
+              "isCorrect": false
+            },
+            {
+              "text": "Ranking via Gradient Descent",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "What is the most effective way to reduce hallucinations in a production LLM app?",
+          "explanation": "Verifiable grounding constrains the output; temperature and instruction wording do not.",
+          "options": [
+            {
+              "text": "Raise the temperature",
+              "isCorrect": false
+            },
+            {
+              "text": "Ground the model with retrieved context and require citations",
+              "isCorrect": true
+            },
+            {
+              "text": "Add \"be careful and don't make things up\" to the prompt",
+              "isCorrect": false
+            },
+            {
+              "text": "Switch to a larger model",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "What is the main difference between RAG and fine-tuning?",
+          "explanation": "RAG injects retrieved context at inference time; fine-tuning changes the weights to teach behaviour, format or domain style.",
+          "options": [
+            {
+              "text": "RAG updates knowledge without retraining, by re-indexing data",
+              "isCorrect": true
+            },
+            {
+              "text": "Fine-tuning is always the better option",
+              "isCorrect": false
+            },
+            {
+              "text": "RAG trains the model weights on your documents",
+              "isCorrect": false
+            },
+            {
+              "text": "They are two names for the same technique",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "In an LLM application, what is an \"agent\"?",
+          "explanation": "Agents add a control loop with tool use and state — the model decides which tool to call next.",
+          "options": [
+            {
+              "text": "A model fine-tuned for exactly one task",
+              "isCorrect": false
+            },
+            {
+              "text": "A loop where the model plans, calls tools and uses their output until the goal is met",
+              "isCorrect": true
+            },
+            {
+              "text": "A reusable prompt template",
+              "isCorrect": false
+            },
+            {
+              "text": "A vector database",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "What does the \"temperature\" parameter control in an LLM API?",
+          "explanation": "Higher temperature flattens the token distribution (more random), lower makes it more deterministic. It changes style, never knowledge.",
+          "options": [
+            {
+              "text": "The randomness of token selection",
+              "isCorrect": true
+            },
+            {
+              "text": "The size of the context window",
+              "isCorrect": false
+            },
+            {
+              "text": "The model's training data",
+              "isCorrect": false
+            },
+            {
+              "text": "The API's network latency",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Evaluating and securing AI applications",
+      "description": "Measuring quality over time and keeping an LLM application inside its boundaries.",
+      "questions": [
+        {
+          "text": "What is the main purpose of an eval harness?",
+          "explanation": "Evals run a fixed dataset with scoring criteria so quality can be compared across prompt, model or code versions.",
+          "options": [
+            {
+              "text": "To make the model faster",
+              "isCorrect": false
+            },
+            {
+              "text": "To measure output quality against defined criteria and catch regressions",
+              "isCorrect": true
+            },
+            {
+              "text": "To store prompt templates",
+              "isCorrect": false
+            },
+            {
+              "text": "To fine-tune the model",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "What is the most reliable way to test an LLM feature before release?",
+          "explanation": "Automated evals are repeatable and comparable; manual spot checks and self-review do not scale.",
+          "options": [
+            {
+              "text": "Eyeball a handful of outputs manually",
+              "isCorrect": false
+            },
+            {
+              "text": "Run an automated eval set plus a regression suite on every change",
+              "isCorrect": true
+            },
+            {
+              "text": "Ask the model to review its own answer once",
+              "isCorrect": false
+            },
+            {
+              "text": "Wait for user complaints",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "What is prompt injection?",
+          "explanation": "If retrieved or user-supplied text contains instructions, the model may follow them — trusted instructions must be separated from untrusted data.",
+          "options": [
+            {
+              "text": "A technique for compressing long prompts",
+              "isCorrect": false
+            },
+            {
+              "text": "An attack where untrusted content manipulates the model's instructions",
+              "isCorrect": true
+            },
+            {
+              "text": "A method of fine-tuning on custom data",
+              "isCorrect": false
+            },
+            {
+              "text": "A way of caching API responses",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "In an agent with tool access, what best limits the damage of an injection or data leak?",
+          "explanation": "The system prompt is a soft boundary; permissions, allowlists and validation are the enforceable ones.",
+          "options": [
+            {
+              "text": "Give the agent every tool and rely on a long system prompt",
+              "isCorrect": false
+            },
+            {
+              "text": "Least-privilege tools, allowlisted actions, and validation of tool inputs and outputs",
+              "isCorrect": true
+            },
+            {
+              "text": "Write a stricter system prompt",
+              "isCorrect": false
+            },
+            {
+              "text": "Disable request logging",
+              "isCorrect": false
+            }
+          ]
+        },
+        {
+          "text": "What does a \"token\" mean when pricing an LLM API?",
+          "explanation": "Input and output tokens are billed separately, so prompt length and generated length drive the cost.",
+          "options": [
+            {
+              "text": "A unit of text the model reads or writes (~4 characters of English)",
+              "isCorrect": true
+            },
+            {
+              "text": "One complete HTTP request",
+              "isCorrect": false
+            },
+            {
+              "text": "One cached response",
+              "isCorrect": false
+            },
+            {
+              "text": "One fine-tuning example",
+              "isCorrect": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -44,22 +44,25 @@ HTTP), commit `8a8963e`.
 
 ## Phase 2 — Persistence
 
-4. Entities (7, one per item in `agent.md` §4): `Quiz`, `Question`, `Option`, `User`, `Attempt`,
+4. [x] Entities (7, one per item in `agent.md` §4): `Quiz`, `Question`, `Option`, `User`, `Attempt`,
    `AnswerSubmission`, `Notification`. `int` PKs — Phase 1's records use `int` ids.
    `Attempt` holds StartedAt/CompletedAt (null ⇒ not finished; no Status enum), ScoreCorrect,
    ScoreTotal, Percentage, PerformanceMessage and an Email snapshot (the notification goes to the
    address used when the attempt started). `Question` holds Explanation; `Option` holds IsCorrect.
-5. `AppDbContext` + configuration: relations, required fields, `User.Username` unique,
+5. [x] `AppDbContext` + configuration: relations, required fields, `User.Username` unique,
    `Notification.AttemptId` unique (one notification per attempt), `MaxLength` only on Title /
    Username / Email. No other indexes — EF creates FK indexes by convention.
-6. Schema + seed: `EnsureCreated()` at startup plus an idempotent `SeedData.ApplyAsync(db)` fed by
+6. [x] Schema + seed: `EnsureCreated()` at startup plus an idempotent `SeedData.ApplyAsync(db)` fed by
    one `seed.json` (content of `agent.md` §7). No migrations.
-7. Invariants to assert: each seeded question has exactly one correct option; `Attempt.ScoreTotal`
+7. [x] Invariants to assert: each seeded question has exactly one correct option; `Attempt.ScoreTotal`
    equals the quiz's question count, not the number of answer rows.
 
-**Verification:** start the API against SQLite (`dotnet run --project server/QuizApp.Api`) and
-confirm the file + seed (InMemory cannot apply migrations); DbContext tests over InMemory assert
-the seed and the one-correct-option invariant.
+**Result:** `server/QuizApp.Api/Data/` — entities in `Data/Entities/`, `AppDbContext`, `SeedData` and
+the embedded `seed.json` — **25/25 tests green** (`cd server && dotnet test`): seed counts,
+idempotency, the one-correct-option invariant, both unique indexes, the ScoreTotal rule, plus one
+SQLite-backed test against a temporary file. Verified by running the API against SQLite:
+`server/QuizApp.Api/quizapp.db` holds the schema and the seed (the write-ahead log is checkpointed
+back into the file) and a second startup does not duplicate the seed.
 
 ---
 

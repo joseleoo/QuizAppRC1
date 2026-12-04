@@ -42,12 +42,16 @@ Commands that do **not** work (don't guess them):
 
 ## API side
 
-- Persistence: EF Core + SQLite through `AppDbContext` (`server/QuizApp.Api/Data/AppDbContext.cs`),
-  which currently holds no entities.
+- Persistence: EF Core + SQLite through `AppDbContext` (`server/QuizApp.Api/Data/AppDbContext.cs`) —
+  7 entities in `Data/Entities/` (Quiz, Question, Option, User, Attempt, AnswerSubmission,
+  Notification) with `int` keys.
 - The database is created by `EnsureCreated()` at startup — **EF migrations are deliberately not
   used** in this prototype (`plan.md` Phase 2): a schema change means deleting the DB file. Don't
   "fix" the missing migrations. The file lands in `server/QuizApp.Api/quizapp.db` (gitignored) even
   when the API is launched from the repo root.
+- The seed content is an embedded resource (`Data/seed.json`) applied idempotently at startup by
+  `SeedData.ApplyAsync(db)`; the write-ahead log is checkpointed back into the `.db` file, so
+  `quizapp.db` always holds the schema and the seed on its own.
 - `Program.cs` ends with `public partial class Program;` — required for `WebApplicationFactory`
   integration tests. Don't remove it.
 - Swagger is Swashbuckle 6.6.2 mapped only in Development; `.WithOpenApi()` comes from

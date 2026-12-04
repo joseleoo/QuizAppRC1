@@ -95,13 +95,13 @@ notification can be delivered. Swagger is the RC1 user interface.
 
 | Entity | Holds |
 |---|---|
-| `Quiz` | title, description, published flag, timestamps |
-| `Question` | quiz, text, position, explanation, points |
+| `Quiz` | title, description, created at |
+| `Question` | quiz, text, position, explanation |
 | `Option` | question, text, **IsCorrect (the answer key)**, position |
 | `User` | username (unique), contact email |
-| `Attempt` | user, quiz, started/completed at, status, score correct/total, percentage, performance message |
+| `Attempt` | user, quiz, email snapshot, started/completed at, score correct/total, percentage, performance message |
 | `AnswerSubmission` | attempt, question, selected option, is-correct (snapshot at scoring time), answered at |
-| `Notification` | attempt, user, status (`Pending`/`Sent`/`Failed`), retry count, last error, created/sent at |
+| `Notification` | attempt (and through it the user and the email), status (`Pending`/`Sent`/`Failed`), retry count, last error, created/sent at |
 
 ---
 
