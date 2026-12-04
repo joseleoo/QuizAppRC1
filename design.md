@@ -31,9 +31,9 @@ client is mechanical once the contract is stable.
 `Microsoft.EntityFrameworkCore.Sqlite` **9.0.23** — pinned because EF 10/11 require .NET 10/11 and
 the API targets `net8.0` (see `AGENTS.md`).
 
-**Why EF Core:** entities map 1:1 to the persistence list in `agent.md` §4, migrations are
-reviewable, and the test project swaps the provider for `Microsoft.EntityFrameworkCore.InMemory`
-(9.0.23) to run without touching disk.
+**Why EF Core:** entities map 1:1 to the persistence list in `agent.md` §4, the model is small
+enough to live in a single context, and the test project swaps the provider for
+`Microsoft.EntityFrameworkCore.InMemory` (9.0.23) to run without touching disk.
 
 **Why SQLite:** zero-setup single-file local database (`server/QuizApp.Api/quizapp.db`); moving to
 SQL Server later means swapping the provider only.
@@ -47,9 +47,20 @@ SQL Server later means swapping the provider only.
 - `Notification` is a **separate entity**, not a column on `Attempt`, because it needs retry count,
   last error and its own lifecycle.
 - `User.Username` is unique; `User.Email` stores the contact address used by the notification.
+- `int` primary keys — Phase 1's `ScoringQuestion` / `ScoredQuestion` records are keyed by `int`.
+- `Attempt` has no status enum: `CompletedAt == null` means the attempt was never finished.
+- `Attempt.Email` is a snapshot of the address used when the attempt started, so a pending
+  notification always goes to that address even if the user later changes it.
+- `Attempt.ScoreTotal` is the quiz's question count — unanswered questions produce no
+  `AnswerSubmission` row, so the row count is not the total.
+- `Notification.AttemptId` is unique: one notification per attempt, which is what stops a
+  re-submitted attempt from sending a second email (R4/R7).
 
-**Schema creation:** EF migrations (versioned) instead of `EnsureCreated()` — the model is no longer
-trivial and the seed must be reproducible. `Database.Migrate()` runs at startup for local dev.
+**Schema creation:** `EnsureCreated()` plus an idempotent seed step — **no EF migrations**. The
+database is a throwaway local file, so a schema change means deleting `quizapp.db` and letting it
+rebuild. Migrations would add files, a tool dependency and a "model changed but no migration"
+failure mode for no benefit at this size. `SeedData.ApplyAsync(db)` is invoked at startup and by
+the tests, so there is exactly one implementation of the seed.
 
 ---
 
@@ -167,8 +178,8 @@ payload with a token claim — the entity model does not change.
 ## 8. Seed data (2 quizzes × 5 questions)
 
 - The content itself is specified in `agent.md` §7 (10 questions with options, key and explanation).
-- Mechanism: `HasData` in the EF migration → reproducible across environments, and the key stays in
-  the seed, never in a DTO.
+- Mechanism: one `seed.json` + an idempotent `SeedData.ApplyAsync(db)` (called at startup and by the
+  tests). The key stays in the seed file, never in a DTO.
 - Topics chosen: RAG, hallucination mitigation, RAG vs fine-tuning, agent loops, temperature;
   evals, regression testing, prompt injection, tool-permission hardening, token-based pricing.
 
@@ -187,7 +198,9 @@ payload with a token claim — the entity model does not change.
 
 **Why EF InMemory for tests:** fast and no file locks (SQLite locks the file, which conflicts with
 parallel test runs). Provider-specific behaviour (unique/FK constraints) gets a couple of
-SQLite-backed tests if needed.
+SQLite-backed tests if needed. The InMemory provider cannot apply migrations, which is why the
+prototype creates the schema with `EnsureCreated()` and applies the seed through
+`SeedData.ApplyAsync(db)`; the schema-and-seed check against real SQLite is done by running the API.
 
 ---
 

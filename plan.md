@@ -44,14 +44,22 @@ HTTP), commit `8a8963e`.
 
 ## Phase 2 — Persistence
 
-4. Entities: `Quiz`, `Question`, `Option`, `User`, `Attempt`, `AnswerSubmission`, `Notification`.
-5. `AppDbContext` + configuration (relations, required fields, max lengths, unique username,
-   indexes on `Attempt.UserId`, `Attempt.QuizId`, `Notification.Status`).
-6. Migration + `HasData` seed from `agent.md` §7 (2 quizzes × 5 questions with key + explanation).
-7. Startup: `Database.Migrate()`.
+4. Entities (7, one per item in `agent.md` §4): `Quiz`, `Question`, `Option`, `User`, `Attempt`,
+   `AnswerSubmission`, `Notification`. `int` PKs — Phase 1's records use `int` ids.
+   `Attempt` holds StartedAt/CompletedAt (null ⇒ not finished; no Status enum), ScoreCorrect,
+   ScoreTotal, Percentage, PerformanceMessage and an Email snapshot (the notification goes to the
+   address used when the attempt started). `Question` holds Explanation; `Option` holds IsCorrect.
+5. `AppDbContext` + configuration: relations, required fields, `User.Username` unique,
+   `Notification.AttemptId` unique (one notification per attempt), `MaxLength` only on Title /
+   Username / Email. No other indexes — EF creates FK indexes by convention.
+6. Schema + seed: `EnsureCreated()` at startup plus an idempotent `SeedData.ApplyAsync(db)` fed by
+   one `seed.json` (content of `agent.md` §7). No migrations.
+7. Invariants to assert: each seeded question has exactly one correct option; `Attempt.ScoreTotal`
+   equals the quiz's question count, not the number of answer rows.
 
-**Verification:** migration applies cleanly; a DbContext test asserts the seed exists and that each
-question has exactly one correct option.
+**Verification:** start the API against SQLite (`dotnet run --project server/QuizApp.Api`) and
+confirm the file + seed (InMemory cannot apply migrations); DbContext tests over InMemory assert
+the seed and the one-correct-option invariant.
 
 ---
 

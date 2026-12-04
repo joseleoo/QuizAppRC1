@@ -36,15 +36,18 @@ Commands that do **not** work (don't guess them):
   incompatible major and breaks the build.
 - Installed SDKs are 9.0.305/9.0.306 and 11.0.100, and the default CLI resolves to 11.x — so
   `dotnet new webapi` targets `net11.0` unless you pass `-f net8.0`. `dotnet new sln` emits `.slnx`.
-- `dotnet-ef` is **not** installed (`dotnet ef` fails). Run `dotnet tool install --global dotnet-ef`
-  before any migration command.
+- `dotnet-ef` comes from the **local** tool manifest `dotnet-tools.json`, pinned to 9.0.23 to match
+  the EF Core version. Run `dotnet tool restore` once after cloning; `dotnet ef` then works from the
+  repo root. Migrations are not used by the prototype, so this is only needed if you add one.
 
 ## API side
 
 - Persistence: EF Core + SQLite through `AppDbContext` (`server/QuizApp.Api/Data/AppDbContext.cs`),
   which currently holds no entities.
-- The database is created by `EnsureCreated()` at startup, not migrations. The file lands in
-  `server/QuizApp.Api/quizapp.db` (gitignored) even when the API is launched from the repo root.
+- The database is created by `EnsureCreated()` at startup — **EF migrations are deliberately not
+  used** in this prototype (`plan.md` Phase 2): a schema change means deleting the DB file. Don't
+  "fix" the missing migrations. The file lands in `server/QuizApp.Api/quizapp.db` (gitignored) even
+  when the API is launched from the repo root.
 - `Program.cs` ends with `public partial class Program;` — required for `WebApplicationFactory`
   integration tests. Don't remove it.
 - Swagger is Swashbuckle 6.6.2 mapped only in Development; `.WithOpenApi()` comes from
