@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="QuizApp.Api.Tests/QuizApp.Api.Tests.csproj" />
-  <Project Path="QuizApp.Api/QuizApp.Api.csproj" />
-</Solution>
