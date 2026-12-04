@@ -1,0 +1,134 @@
+# QuizAppRC1 — Plan (when & which order)
+
+Order is the point of this document: every step is small, verifiable, and leaves the tree green.
+Each step is expected to be **iterated** (implement → verify → review → adjust → re-verify →
+commit) before the next one starts.
+
+---
+
+## Phase 0 — Analysis (current stage)
+
+- [x] Requirements captured in `agent.md` (what & rules).
+- [x] Technical decisions captured in `design.md` (how & why).
+- [x] Seed content drafted: 2 quizzes × 5 questions (`agent.md` §7).
+- [x] Open questions answered — decisions frozen in `agent.md` §0.
+- [x] Move `agent.md` / `design.md` / `plan.md` into the repository root.
+
+**Settled decisions:** no auth (username + email per request) · one batch submission · one correct
+option, equal weight · 4 performance bands · DB outbox + `Channel<T>` + startup recovery ·
+API + Swagger only for RC1 (Angular client is the next milestone) · open authoring endpoint.
+
+---
+
+## Phase 1 — Tests first: the pure domain rules
+
+**Why this comes first:** scoring and the performance message are deterministic, need no database,
+HTTP or clock, and every later step depends on them. Pinning the rules before infrastructure exists
+means the riskiest logic is validated with the cheapest possible feedback loop.
+
+1. `QuizScorer` tests — one correct option → correct; wrong option → incorrect; mixed set →
+   total/total/percentage; rounding rule.
+2. `PerformanceMessageFactory` tests — band boundaries (100, 90, 89, 70, 69, 50, 49, 0) → exact
+   message; one message per band; message varies with the score.
+3. Implement `QuizScorer` + `PerformanceMessageFactory` until green.
+
+**Verification:** `cd server && dotnet test` — no DB, no HTTP.
+
+---
+
+## Phase 2 — Persistence
+
+4. Entities: `Quiz`, `Question`, `Option`, `User`, `Attempt`, `AnswerSubmission`, `Notification`.
+5. `AppDbContext` + configuration (relations, required fields, max lengths, unique username,
+   indexes on `Attempt.UserId`, `Attempt.QuizId`, `Notification.Status`).
+6. Migration + `HasData` seed from `agent.md` §7 (2 quizzes × 5 questions with key + explanation).
+7. Startup: `Database.Migrate()`.
+
+**Verification:** migration applies cleanly; a DbContext test asserts the seed exists and that each
+question has exactly one correct option.
+
+---
+
+## Phase 3 — Read endpoints (no answer key)
+
+8. `GET /api/quizzes`, `GET /api/quizzes/{id}`.
+9. Key-free DTOs + a test asserting the serialized quiz payload contains no `isCorrect` key — this
+   permanently guards R1/R2.
+
+**Verification:** integration test + manual Swagger check.
+
+---
+
+## Phase 4 — Attempts and scoring
+
+10. `POST /api/quizzes/{id}/attempts` (start, body `{ username, email }`) and
+    `POST /api/attempts/{id}/answers` (batch submit).
+11. Persist attempt + `AnswerSubmission` rows + score + percentage + performance message; return the
+    result DTO (overall score + per-question breakdown with correctness and explanations).
+12. Retake creates a new attempt; previous attempts untouched (test asserts history grows).
+
+**Verification:** integration tests for submit, result shape and retake + Swagger walkthrough.
+
+---
+
+## Phase 5 — Async notification
+
+13. `Notification` entity + `IEmailSender` + `MockEmailSender` (logs the rendered email).
+14. Submit handler writes `Notification(Pending)` **inside the same transaction** and enqueues the
+    id into `Channel<long>` after the commit.
+15. `NotificationWorker : BackgroundService`: consume → send → `Sent`/`Failed`, 3 retries.
+16. Startup recovery sweep for pending notifications.
+17. Tests: send succeeds → `Sent`; send throws → the attempt still completed, the result was still
+    returned, the notification ends `Failed` after 3 tries with `RetryCount`/`LastError` recorded.
+
+**Verification:** `dotnet test` (async workflow test) + a manual run with a throwing sender.
+
+---
+
+## Phase 6 — Progress endpoints
+
+18. `GET /api/users/{username}/attempts`, `GET /api/attempts/{id}`, `GET /api/users/{username}/stats`
+    (total attempts, average score/percentage).
+
+**Verification:** integration tests against seeded attempts + Swagger walkthrough.
+
+---
+
+## Phase 7 — RC1 close-out
+
+19. Update `agent.md` / `design.md` if the implementation drifted; refresh `README.md`.
+20. Full verification: `cd server && dotnet test` + a manual end-to-end pass through Swagger
+    (browse → create quiz → attempt → submit → result → email log → history → stats).
+21. Commit + push; tag the release candidate.
+
+---
+
+## Next milestone (not RC1) — Angular client
+
+22. `provideHttpClient()` + API service + key-free models.
+23. Quiz list → quiz detail → start → answer sheet → results (breakdown + performance message) →
+    my attempts + stats.
+24. Proxy wiring check (`client/angular.json` + `client/proxy.conf.json`) and `npm run build`.
+
+---
+
+## Dependency map
+
+```
+Phase 1 (pure rules)   → no dependencies
+Phase 2 (persistence)  → independent of Phase 1
+Phase 3 (read APIs)    → Phase 2
+Phase 4 (attempts)     → Phase 1 + Phase 2
+Phase 5 (notification) → Phase 4
+Phase 6 (progress)     → Phase 4
+Phase 7 (RC1 close)    → all
+Next milestone (client)→ Phase 3 + Phase 4
+```
+
+---
+
+## Iteration loop per step
+
+Implement → run the step's focused verification → review the diff → adjust → re-verify → commit.
+A step is "done" only when its verification passes and the diff is fully understood. The
+`.chat-history/log.md` protocol keeps a record of each iteration.
