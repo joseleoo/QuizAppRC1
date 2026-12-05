@@ -45,8 +45,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-app.MapGet("/", () => Results.Json(new { app = "QuizAppRC1 API", status = "running" }))
-   .WithOpenApi();
+app.MapGet("/", () => Results.Json(new { app = "QuizAppRC1 API", status = "running" }));
 
 app.MapQuizEndpoints();
 

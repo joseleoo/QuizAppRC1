@@ -80,9 +80,11 @@ swap the EF provider inside the test host — registering a second provider make
 - Endpoints live in `server/QuizApp.Api/Endpoints/` as extension methods (`MapQuizEndpoints`) and the
   response DTOs in `server/QuizApp.Api/Contracts/`. The DTOs are the answer-key boundary: they never
   carry `IsCorrect` or `Explanation`.
-- Swagger is Swashbuckle 6.6.2 mapped only in Development; `.WithOpenApi()` comes from
-  `Microsoft.AspNetCore.OpenApi` 8.0.34. This is the .NET 8 template style (`AddSwaggerGen` /
-  `UseSwaggerUI`) — the .NET 9+ `AddOpenApi`/`MapOpenApi` style is *not* present.
+- Swagger is Swashbuckle **7.3.2** mapped only in Development (`AddSwaggerGen` / `UseSwaggerUI`). Stay
+  on 7.x: the 6.x line emits OpenAPI **3.0.4**, which the bundled swagger-ui rejects with *"does not
+  specify a valid version field"* (it only accepts 3.0.n). For the same reason
+  `Microsoft.AspNetCore.OpenApi` is **not** referenced — it pins Microsoft.OpenApi 1.6.31, the
+  package that emits 3.0.4.
 - Dev proxy: `/api/*` → http://localhost:5010 is defined in `client/proxy.conf.json` **and** wired
   through `serve.options.proxyConfig` in `client/angular.json`. Change both if the API port moves.
 

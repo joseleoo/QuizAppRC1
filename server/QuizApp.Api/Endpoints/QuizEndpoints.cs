@@ -16,13 +16,11 @@ public static class QuizEndpoints
     {
         app.MapGet("/api/quizzes", ListQuizzesAsync)
             .WithTags("Quizzes")
-            .WithName("ListQuizzes")
-            .WithOpenApi();
+            .WithName("ListQuizzes");
 
         app.MapGet("/api/quizzes/{id:int}", GetQuizAsync)
             .WithTags("Quizzes")
-            .WithName("GetQuiz")
-            .WithOpenApi();
+            .WithName("GetQuiz");
     }
 
     private static async Task<Ok<List<QuizSummaryResponse>>> ListQuizzesAsync(AppDbContext db)
