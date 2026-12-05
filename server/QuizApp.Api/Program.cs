@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using QuizApp.Api.Data;
+using QuizApp.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,8 @@ using (var scope = app.Services.CreateScope())
 
 app.MapGet("/", () => Results.Json(new { app = "QuizAppRC1 API", status = "running" }))
    .WithOpenApi();
+
+app.MapQuizEndpoints();
 
 app.Run();
 

@@ -68,16 +68,21 @@ back into the file) and a second startup does not duplicate the seed.
 
 ## Phase 3 — Read endpoints (no answer key)
 
-8. `GET /api/quizzes` (Id, Title, QuestionCount — ordered by Title) and `GET /api/quizzes/{id}`
+8. [x] `GET /api/quizzes` (Id, Title, QuestionCount — ordered by Title) and `GET /api/quizzes/{id}`
    (Id, Title, Description, questions and options ordered by `Position`). Unknown id → 404.
    No pagination, no filters, no dynamic sorting in RC1.
-9. Key-free DTOs: the question DTO carries Id, Text and Position only — **not** `Explanation`, which
-   leaks the answer as much as `IsCorrect` (R1/R2). The endpoint queries `AppDbContext` directly: no
-   repository, no service layer, no AutoMapper. The containment test fetches a quiz through
-   `QuizApiFactory` and asserts the payload has no `isCorrect` key and no explanation text.
+9. [x] Key-free DTOs: the question DTO carries Id, Text, Position and its options — **not**
+   `Explanation`, which leaks the answer as much as `IsCorrect` (R1/R2). The endpoint queries
+   `AppDbContext` directly: no repository, no service layer, no AutoMapper. The containment test
+   fetches a quiz through `QuizApiFactory` and asserts the payload has no `isCorrect` key and no
+   explanation text.
 
-**Verification:** `cd server && dotnet test` (the HTTP test runs against a temporary SQLite file) +
-manual Swagger check.
+**Result:** `server/QuizApp.Api/Contracts/QuizResponses.cs` (key-free DTOs) and
+`server/QuizApp.Api/Endpoints/QuizEndpoints.cs` (the two endpoints, queried straight from
+`AppDbContext`) — **30/30 tests green**. Verified against the running API: the catalogue lists the
+2 seeded quizzes with their question count, a quiz detail carries no `isCorrect`, no `explanation`
+and no seeded explanation text, an unknown id returns 404, and the generated OpenAPI document is
+key-free too.
 
 ---
 

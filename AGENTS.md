@@ -77,6 +77,9 @@ swap the EF provider inside the test host — registering a second provider make
   `quizapp.db` always holds the schema and the seed on its own.
 - `Program.cs` ends with `public partial class Program;` — required for `WebApplicationFactory`
   integration tests. Don't remove it.
+- Endpoints live in `server/QuizApp.Api/Endpoints/` as extension methods (`MapQuizEndpoints`) and the
+  response DTOs in `server/QuizApp.Api/Contracts/`. The DTOs are the answer-key boundary: they never
+  carry `IsCorrect` or `Explanation`.
 - Swagger is Swashbuckle 6.6.2 mapped only in Development; `.WithOpenApi()` comes from
   `Microsoft.AspNetCore.OpenApi` 8.0.34. This is the .NET 8 template style (`AddSwaggerGen` /
   `UseSwaggerUI`) — the .NET 9+ `AddOpenApi`/`MapOpenApi` style is *not* present.
