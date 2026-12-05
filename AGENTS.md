@@ -41,6 +41,11 @@ Commands that do **not** work (don't guess them):
 - `dotnet test` from the repo root → MSB1003; there is no solution at the root.
 - `npm test` in `client/` → "Cannot determine project or target"; `angular.json` has no `test` target.
 
+HTTP-level tests boot the real API through `server/QuizApp.Api.Tests/QuizApiFactory.cs`, which
+overrides **only** the connection string so the test runs against a temporary SQLite file. Don't
+swap the EF provider inside the test host — registering a second provider makes EF fail with
+"Only a single database provider can be registered".
+
 ---
 
 ## Toolchain constraints
@@ -151,7 +156,7 @@ Companion documents: `design.md` (how & why) and `plan.md` (when & which order).
 | Performance message | **4 bands**: ≥90 Excellent · ≥70 Great · ≥50 Passed · else Needs work |
 | Notification | **DB outbox + `Channel<T>` + startup recovery**, 3 retries, mocked email |
 | RC1 scope | **API + Swagger only** — the Angular client is the next milestone |
-| Quiz authoring | **Open endpoint** (anyone may create a quiz) |
+| Quiz authoring | **Not in RC1** — the seeded catalogue is the only source (QZ-3 deferred) |
 
 ---
 
@@ -165,8 +170,10 @@ Learners browse quizzes, take them, receive scored feedback, and get an email su
 | Actor | Can |
 |---|---|
 | Learner | browse quizzes, start attempts, submit answers, view own results and history |
-| Author | create quizzes with questions, options, correct answers and explanations |
 | System | score attempts, compute the performance message, deliver the notification email |
+
+There are no roles: the same learner identity does everything, and quizzes are global — nobody
+owns a quiz.
 
 ### Identity (RC1)
 
@@ -180,10 +187,8 @@ notification can be delivered. Swagger is the RC1 user interface.
 
 ### Quiz catalogue
 
-- **QZ-1 Browse quizzes** — list quizzes (title, question count, times taken).
+- **QZ-1 Browse quizzes** — list quizzes (title, question count).
 - **QZ-2 View a quiz** — its questions and options, in order. Never the key.
-- **QZ-3 Create a quiz** — title + questions, each with options, one correct option, and an
-  explanation. Open endpoint.
 
 ### Attempts
 
@@ -207,9 +212,11 @@ notification can be delivered. Swagger is the RC1 user interface.
 ## 3. Hard rules (invariants)
 
 - **R1 — The answer key never leaves the server.** `IsCorrect` exists only on the entity. No DTO,
-  response body, log line or error message may carry it before the attempt has been scored.
+  response body, log line or error message may carry it before the attempt has been scored. (EF logs
+  parameter values as `?` by default — never enable `EnableSensitiveDataLogging`, or the key would
+  reach the log.)
 - **R2 — Reading a quiz is safe.** QZ-1/QZ-2 return questions and options only. Retrieving a quiz
-  must never reveal which option is correct.
+  must never reveal which option is correct **nor the explanation of any question**.
 - **R3 — History is immutable.** A retake adds an attempt; it never edits or deletes previous ones.
 - **R4 — Submission succeeds even if notification fails.** Attempt + answers + `Notification(Pending)`
   are written in **one transaction**; delivery happens afterwards, out of band. A failing email must
@@ -389,5 +396,7 @@ generated length drive the cost.
 ## 9. Out of scope for RC1
 
 - **Angular client UI** — RC1 ships the API + Swagger; the client is the next milestone.
+- **Quiz authoring** — the seeded catalogue is the only source in RC1; creating a quiz at runtime
+  (QZ-3) is deferred to the next milestone.
 - Real email provider (SMTP/SendGrid) · authentication/roles · question randomization or pooling ·
   timers · leaderboards · editing/deleting a published quiz · i18n of the performance message.

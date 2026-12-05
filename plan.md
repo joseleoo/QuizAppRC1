@@ -68,11 +68,16 @@ back into the file) and a second startup does not duplicate the seed.
 
 ## Phase 3 — Read endpoints (no answer key)
 
-8. `GET /api/quizzes`, `GET /api/quizzes/{id}`.
-9. Key-free DTOs + a test asserting the serialized quiz payload contains no `isCorrect` key — this
-   permanently guards R1/R2.
+8. `GET /api/quizzes` (Id, Title, QuestionCount — ordered by Title) and `GET /api/quizzes/{id}`
+   (Id, Title, Description, questions and options ordered by `Position`). Unknown id → 404.
+   No pagination, no filters, no dynamic sorting in RC1.
+9. Key-free DTOs: the question DTO carries Id, Text and Position only — **not** `Explanation`, which
+   leaks the answer as much as `IsCorrect` (R1/R2). The endpoint queries `AppDbContext` directly: no
+   repository, no service layer, no AutoMapper. The containment test fetches a quiz through
+   `QuizApiFactory` and asserts the payload has no `isCorrect` key and no explanation text.
 
-**Verification:** integration test + manual Swagger check.
+**Verification:** `cd server && dotnet test` (the HTTP test runs against a temporary SQLite file) +
+manual Swagger check.
 
 ---
 

@@ -112,7 +112,6 @@ token claim.
 |---|---|---|
 | `GET /api/quizzes` | list quizzes | no answer key |
 | `GET /api/quizzes/{id}` | quiz + questions + options | **no answer key** |
-| `POST /api/quizzes` | create quiz (questions, options, correct answers, explanations) | open endpoint |
 | `POST /api/quizzes/{id}/attempts` | start an attempt | body: `{ username, email }` |
 | `POST /api/attempts/{id}/answers` | submit all answers → full result | body: `{ answers: [{ questionId, selectedOptionId }] }` |
 | `GET /api/users/{username}/attempts` | attempt history | newest first |
@@ -178,6 +177,8 @@ payload with a token claim — the entity model does not change.
 ## 8. Seed data (2 quizzes × 5 questions)
 
 - The content itself is specified in `AGENTS.md` §7 (10 questions with options, key and explanation).
+- The seed is the **only** catalogue source in RC1 — quiz authoring (QZ-3) is deferred, so no runtime
+  path accepts an answer key.
 - Mechanism: one `seed.json` + an idempotent `SeedData.ApplyAsync(db)` (called at startup and by the
   tests). The key stays in the seed file, never in a DTO.
 - Topics chosen: RAG, hallucination mitigation, RAG vs fine-tuning, agent loops, temperature;
@@ -213,6 +214,7 @@ Prep notes, to avoid surprises when the client work starts:
 - Dev proxy `/api` → `http://localhost:5010` (`client/proxy.conf.json` + `angular.json`).
 - The client never receives `IsCorrect` before submission; the breakdown comes from the server.
 - Pages to build: quiz list → quiz detail/start → answer sheet → results → history + stats.
+- Quiz authoring (QZ-3) returns with the next milestone.
 
 ---
 
