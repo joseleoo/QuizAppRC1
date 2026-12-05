@@ -167,3 +167,9 @@ Format is fixed (see the Session log protocol in `AGENTS.md`):
 - user_prompt: "(background result: the API process was terminated after the 15-minute timeout of the background shell command)"
 - assistant_response_summary: "Restarted the API in the background with a one-hour timeout and cleaned the EF warning the log revealed: the quiz detail query loads two collection navigations (Questions then Options), so EF logged MultipleCollectionIncludeWarning on every GET /api/quizzes/{id}; added AsSplitQuery to that query, which silences the warning and avoids the cartesian-explosion risk. Verified after restarting: the catalogue returns the two seeded quizzes, the detail returns 200, Swagger returns 200, and the warning no longer appears in the log. Test suite still 30 of 30 green."
 - files_affected: "server/QuizApp.Api/Endpoints/QuizEndpoints.cs, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-05T00:28:06-05:00"
+- user_prompt: "(background result: the API process was terminated after its one-hour timeout)"
+- assistant_response_summary: "The background API process was killed by the harness timeout, not by a failure: the database file is intact (81920 bytes with the schema and the seed), the working tree is clean and the last commit (fb6cb71) is pushed. The API is therefore not running - it is started with dotnet run --project server/QuizApp.Api from the repository root. The split-query fix is confirmed in the log output of that run: the quiz detail now issues three separate queries and no MultipleCollectionIncludeWarning appears. Awaiting the go-ahead for Phase 4 (attempts and scoring)."
+- files_affected: ".chat-history/log.md"
