@@ -38,6 +38,7 @@ public static class QuizEndpoints
         var quiz = await db.Quizzes
             .Include(item => item.Questions)
             .ThenInclude(question => question.Options)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(item => item.Id == id);
 
         return quiz is null
